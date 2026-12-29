@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>たかメール — 使い捨てメールアドレス</title>
+<meta name="description" content="使い捨てメールアドレスと公開SMS番号。登録だけに使う、消えてよいアドレス。">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap');
+:root{
+  --bg:#07080a; --ink:#e9edf2; --dim:#6f7683; --line:#1b1f26;
+  --lime:#c8ff2e; --panel:#0c0e12; --panel2:#111419;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:13.5px/1.65 -apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;
+  background-image:linear-gradient(rgba(255,255,255,.022) 1px,transparent 1px);
+  background-size:100% 34px}
+.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
+header{display:flex;align-items:center;gap:12px;padding:0 16px;height:52px;border-bottom:1px solid var(--line);background:#080a0d}
+.brand{display:flex;align-items:baseline;gap:7px;font-family:"JetBrains Mono",monospace;font-weight:700;font-size:15px}
+.brand i{color:var(--lime);font-style:normal}
+.brand small{font-size:9.5px;color:var(--dim);letter-spacing:.22em;font-weight:400}
+header .sp{flex:1}
+header .tag{font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.16em;color:#0a0c07;background:var(--lime);padding:3px 7px;border-radius:2px;font-weight:700}
+header a{color:var(--dim);font-size:11.5px;text-decoration:none;font-family:"JetBrains Mono",monospace}
+header a:hover{color:var(--lime)}
+.wrap{max-width:700px;margin:0 auto;padding:0 16px 70px}
+
+.hero{border:1px solid var(--line);border-left:2px solid var(--lime);background:var(--panel);margin:18px 0 0}
+.hero .lbl{font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.2em;color:var(--dim);padding:9px 13px;border-bottom:1px solid var(--line)}
+.addrrow{display:flex;align-items:center;gap:8px;padding:14px 13px}
+.addr{flex:1;font-family:"JetBrains Mono",monospace;font-size:16.5px;font-weight:700;word-break:break-all}
+.addr .at{color:var(--dim)}
+.addr .dom{color:var(--lime)}
+.addr .ph{color:#3b424e;font-weight:400;font-size:14px}
+.iconbtn{width:31px;height:31px;display:grid;place-items:center;border:1px solid var(--line);background:var(--panel2);border-radius:2px;cursor:pointer;color:var(--dim);font-size:13px}
+.iconbtn:hover{color:var(--lime);border-color:#3c4a1f}
+.genrow{display:flex;border-top:1px solid var(--line)}
+.genrow .pfx{display:grid;place-items:center;padding:0 10px;color:var(--lime);font-family:"JetBrains Mono",monospace;font-size:12px;border-right:1px solid var(--line)}
+.genrow input{flex:1;background:transparent;border:0;outline:none;color:var(--ink);padding:11px 12px;font-family:"JetBrains Mono",monospace;font-size:12.5px}
+.genrow input::placeholder{color:#3b424e}
+.genrow button{background:var(--lime);color:#0a0c07;border:0;padding:0 16px;font-family:"JetBrains Mono",monospace;font-weight:700;font-size:11.5px;letter-spacing:.1em;cursor:pointer}
+.genrow button:hover{filter:brightness(1.12)}
+.meta{display:flex;align-items:center;gap:10px;padding:8px 13px;border-top:1px solid var(--line);font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--dim);letter-spacing:.08em}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 3px rgba(200,255,46,.13)}
+.dot.off{background:#3b424e;box-shadow:none}
+.cd{color:var(--lime)}
+
+nav.tabs{display:flex;border-bottom:1px solid var(--line);margin-top:22px}
+nav.tabs button{background:none;border:0;border-bottom:2px solid transparent;color:var(--dim);padding:10px 15px 9px 0;margin-right:15px;font-family:"JetBrains Mono",monospace;font-size:11.5px;letter-spacing:.06em;cursor:pointer;display:flex;gap:7px;align-items:baseline}
+nav.tabs button span{font-size:9px;color:#3b424e}
+nav.tabs button.on{color:var(--ink);border-bottom-color:var(--lime)}
+nav.tabs button.on span{color:var(--lime)}
+.pane{display:none;padding-top:14px}
+.pane.on{display:block}
+
+.head{display:flex;align-items:center;gap:9px;margin:0 0 8px}
+.head h2{margin:0;font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.2em;color:var(--dim);font-weight:400}
+.head .sp{flex:1}
+.head button,.head select{background:var(--panel2);border:1px solid var(--line);color:var(--dim);font-family:"JetBrains Mono",monospace;font-size:10px;padding:4px 8px;border-radius:2px;cursor:pointer;outline:none}
+.head button:hover{color:var(--lime);border-color:#3c4a1f}
+
+.list{border:1px solid var(--line);background:var(--panel)}
+.row{display:flex;border-bottom:1px solid #14181e;cursor:pointer}
+.row:last-child{border-bottom:0}
+.row:hover{background:#0f1318}
+.row .t{width:52px;flex:0 0 52px;padding:10px 8px;border-right:1px solid #14181e;font-family:"JetBrains Mono",monospace;font-size:9.5px;color:#4d5563;text-align:right}
+.row .b{flex:1;padding:9px 11px;min-width:0}
+.row .sv{font-family:"JetBrains Mono",monospace;font-size:10.5px;color:var(--lime);letter-spacing:.04em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .tx{font-size:12px;color:#a9b0bc;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .code{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--ink);background:#1a2010;border:1px solid #2c3a16;padding:1px 5px;border-radius:2px;margin-left:5px}
+.row .code.part{color:#8fa06a;background:transparent;border-style:dashed}
+.empty{padding:20px 14px;color:#4d5563;font-family:"JetBrains Mono",monospace;font-size:11px}
+.empty b{color:var(--lime);font-weight:400}
+
+.view{border:1px solid var(--line);border-top:0;background:var(--panel);padding:12px;display:none}
+.view.on{display:block}
+.vh{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--dim);margin-bottom:9px;padding-bottom:8px;border-bottom:1px solid var(--line);letter-spacing:.05em;word-break:break-all}
+iframe{width:100%;min-height:300px;border:1px solid var(--line);background:#fff;border-radius:2px}
+pre{margin:0;white-space:pre-wrap;word-break:break-word;font-size:12px;color:#a9b0bc}
+
+.numrow{display:flex;align-items:center;gap:9px;padding:9px 11px;border-bottom:1px solid #14181e;font-family:"JetBrains Mono",monospace;font-size:12px}
+.numrow:last-child{border-bottom:0}
+.numrow .cc{width:26px;font-size:9px;color:#4d5563;letter-spacing:.08em}
+.numrow .n{flex:1;color:var(--ink)}
+.numrow .st{font-size:9px;letter-spacing:.08em;color:#4d5563}
+.numrow .st.live{color:var(--lime)}
+.numrow button{background:transparent;border:1px solid var(--line);color:var(--dim);font-size:9.5px;padding:3px 7px;border-radius:2px;cursor:pointer;font-family:"JetBrains Mono",monospace}
+.numrow button:hover{color:var(--lime);border-color:#3c4a1f}
+
+.note{border:1px dashed #262d36;padding:10px 12px;margin-top:12px;font-size:11.5px;color:#7d8592;line-height:1.75}
+.note b{color:var(--lime);font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.08em;font-weight:400}
+footer{margin-top:26px;border-top:1px solid var(--line);padding-top:12px;font-family:"JetBrains Mono",monospace;font-size:10px;color:#3b424e;letter-spacing:.06em;display:flex;gap:10px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand"><i>[</i>たか<i>]</i>メール <small>TAKAMAIL</small></div>
+  <div class="sp"></div>
+  <span class="tag">BETA</span>
+  <a href="#" id="dc">DISCORD ↗</a>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="lbl">ADDRESS / 使い捨て受信アドレス</div>
+    <div class="addrrow">
+      <div class="addr" id="addr"><span class="ph">まだ発行されていません — 下の欄から作成</span></div>
+      <button class="iconbtn" id="cp" title="コピー">⧉</button>
+      <button class="iconbtn" id="rg" title="再発行">↻</button>
+    </div>
+    <div class="genrow">
+      <div class="pfx">&gt;&gt;</div>
+      <input id="nm" placeholder="好きな名前（任意） 例: taka-01" maxlength="32">
+      <button id="gen">発行</button>
+    </div>
+    <div class="meta">
+      <span class="dot off" id="dot"></span><span id="state">待機中</span>
+      <div style="flex:1"></div>
+      <span id="cdwrap"></span>
+    </div>
+  </div>
+
+  <nav class="tabs">
+    <button class="on" data-tab="0"><span>01</span>メール</button>
+    <button data-tab="1"><span>02</span>電話番号</button>
+    <button data-tab="2"><span>03</span>メモ</button>
+  </nav>
+
+  <div class="pane on" data-pane="0">
+    <div class="head"><h2>INBOX / 受信トレイ</h2><div class="sp"></div>
+      <button id="refresh">REFRESH</button></div>
+    <div class="list" id="inbox">
+      <div class="empty">受信はまだありません。<b>発行</b>してから自動取得が始まります。</div>
+    </div>
+    <div class="view" id="view"></div>
+  </div>
+
+  <div class="pane" data-pane="1">
+    <div class="head"><h2>NUMBERS / 公開SMS番号</h2><div class="sp"></div>
+      <select id="country"><option value="">国を選択</option></select></div>
+    <div class="list" id="nums">
+      <div class="empty">国を選ぶと番号の一覧が出ます（Tiger SMS 由来）。</div>
+    </div>
+    <div class="view" id="smsview"></div>
+    <div class="note">
+      <b>注意</b> — 公開番号は全員で共有。コードは伏字（<span class="mono">68••••</span>）で出ます。
+      全文にしたい場合は Tiger SMS にログインした Cookie を Worker のシークレットに入れてください。
+    </div>
+  </div>
+
+  <div class="pane" data-pane="2">
+    <div class="head"><h2>NOTES</h2></div>
+    <div class="note">
+      <b>01</b> — 受信メールは1時間で自動削除。DBに溜め込まない。<br>
+      <b>02</b> — Discord の認証メールはこのドメインでも普通に届きます。ボタンはそのまま押せます。<br>
+      <b>03</b> — 電話番号は閲覧のみ。自分の番号として確保はされません。
+    </div>
+  </div>
+
+  <footer><span>TAKAMAIL / takamail.dpdns.org</span><span>AUTO-DELETE 60min</span></footer>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => (s || '').replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
+
+let cur = localStorage.getItem('tm_addr') || null;
+let left = 3600, clock = null, poller = null, smsPoller = null, smsCursor = 0;
+
+/* ---- タブ ---- */
+document.querySelectorAll('nav.tabs button').forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll('nav.tabs button').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.dataset.pane === b.dataset.tab));
+  };
+});
+
+/* ---- アドレス ---- */
+function drawAddr() {
+  if (!cur) return;
+  const [l, d] = cur.split('@');
+  $('addr').innerHTML = `<span class="mono">${esc(l)}<span class="at">@</span><span class="dom">${esc(d)}</span></span>`;
+  $('dot').classList.remove('off');
+  $('state').textContent = '受信中 / 有効';
+}
+
+async function gen() {
+  const r = await fetch('/api/address', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ name: $('nm').value.trim() })
+  });
+  if (!r.ok) { $('state').textContent = '発行に失敗'; return; }
+  cur = (await r.json()).addr;
+  localStorage.setItem('tm_addr', cur);
+  $('inbox').innerHTML = '<div class="empty">待機中… このアドレス宛のメールが届くと自動で表示されます。</div>';
+  $('view').classList.remove('on');
+  drawAddr();
+  startClock();
+  poll();
+}
+
+function startClock() {
+  clearInterval(clock);
+  left = 3600;
+  tickClock();
+  clock = setInterval(() => { left--; tickClock(); }, 1000);
+  clearInterval(poller);
+  poller = setInterval(poll, 10000);
+}
+
+function tickClock() {
+  if (!cur) { $('cdwrap').textContent = ''; return; }
+  const m = String(Math.floor(left / 60)).padStart(2, '0');
+  const s = String(left % 60).padStart(2, '0');
+  $('cdwrap').innerHTML = `<span class="cd">TTL ${m}:${s}</span>`;
+}
+
+/* ---- 受信箱 ---- */
+async function poll() {
+  if (!cur) return;
+  const r = await fetch('/api/mails?addr=' + encodeURIComponent(cur));
+  if (!r.ok) return;
+  const { mails } = await r.json();
+  if (!mails.length) return;
+  $('inbox').innerHTML = mails.map(m => `
+    <div class="row" data-id="${esc(m.id)}">
+      <div class="t">${new Date(m.created_at).toTimeString().slice(0, 5)}</div>
+      <div class="b">
+        <div class="sv">${esc((m.from_name || m.from_addr || '').toUpperCase())}</div>
+        <div class="tx">${esc(m.subject)}</div>
+      </div>
+    </div>`).join('');
+  document.querySelectorAll('#inbox .row').forEach(r => r.onclick = () => openMail(r.dataset.id));
+}
+
+async function openMail(id) {
+  const r = await fetch('/api/mail/' + id);
+  if (!r.ok) return;
+  const m = await r.json();
+  const body = m.html
+    ? `<iframe sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin"
+         srcdoc="<base target='_blank'>${esc(m.html)}"></iframe>`
+    : `<pre>${esc(m.text)}</pre>`;
+  $('view').innerHTML = `<div class="vh">FROM ${esc(m.from_addr)} · ${new Date(m.created_at).toLocaleString('ja-JP')}</div>${body}`;
+  $('view').classList.add('on');
+}
+
+/* ---- 電話番号 ---- */
+async function loadCountries() {
+  const r = await fetch('/api/sms/countries');
+  if (!r.ok) return;
+  const { countries } = await r.json();
+  $('country').innerHTML = '<option value="">国を選択</option>' +
+    countries.map(c => `<option value="${esc(c.slug)}">${esc(c.name)} (${c.active}/${c.numbers})</option>`).join('');
+}
+
+async function loadNumbers(slug) {
+  if (!slug) return;
+  $('nums').innerHTML = '<div class="empty">読み込み中…</div>';
+  const r = await fetch('/api/sms/numbers?country=' + encodeURIComponent(slug));
+  if (!r.ok) { $('nums').innerHTML = '<div class="empty">取得に失敗しました。</div>'; return; }
+  const { numbers } = await r.json();
+  if (!numbers.length) { $('nums').innerHTML = '<div class="empty">在庫がありません。</div>'; return; }
+  const cc = slug.slice(0, 2).toUpperCase();
+  $('nums').innerHTML = numbers.map(n => `
+    <div class="numrow">
+      <span class="cc">${esc(cc)}</span>
+      <span class="n">${esc(n.label)}</span>
+      <span class="st ${n.live ? 'live' : ''}">${n.live ? '● ACTIVE' : 'QUIET'}</span>
+      <button data-n="${esc(n.number)}">受信</button>
+    </div>`).join('');
+  document.querySelectorAll('#nums .numrow button').forEach(b => b.onclick = () => openSms(b.dataset.n));
+}
+
+function renderSms(d) {
+  $('smsview').innerHTML = `<div class="vh">${esc(d.number)} · ${d.locked ? '伏字（未ログイン）' : '全文表示'} · ${d.total}件</div>` +
+    (d.items.length ? d.items.map(i => `
+      <div class="row">
+        <div class="t">${esc((i.at || '').slice(11, 16))}</div>
+        <div class="b">
+          <div class="sv">${esc(i.service || 'SMS')}</div>
+          <div class="tx">${esc(i.body)}
+            <span class="code ${i.code ? '' : 'part'}">${esc(i.code || i.mask || '')}</span></div>
+        </div>
+      </div>`).join('') : '<div class="empty">まだSMSは届いていません。</div>');
+  $('smsview').classList.add('on');
+}
+
+async function openSms(number) {
+  smsCursor = 0;
+  clearInterval(smsPoller);
+  const r = await fetch(`/api/sms/live?number=${encodeURIComponent(number)}&after=0`);
+  if (!r.ok) return;
+  const d = await r.json();
+  smsCursor = d.cursor || 0;
+  renderSms(d);
+  const wait = Math.max(15, d.poll || 15) * 1000;
+  smsPoller = setInterval(async () => {
+    const rr = await fetch(`/api/sms/live?number=${encodeURIComponent(number)}&after=${smsCursor}`);
+    if (!rr.ok) return;
+    const dd = await rr.json();
+    if (dd.cursor) smsCursor = dd.cursor;
+    if (dd.items.length) renderSms(dd);
+  }, wait);
+}
+
+/* ---- 起動 ---- */
+$('gen').onclick = gen;
+$('rg').onclick = gen;
+$('refresh').onclick = poll;
+$('cp').onclick = () => cur && navigator.clipboard.writeText(cur);
+$('country').onchange = e => loadNumbers(e.target.value);
+$('nm').onkeydown = e => { if (e.key === 'Enter') gen(); };
+
+if (cur) { drawAddr(); startClock(); poll(); }
+loadCountries();
+</script>
+</body>
+</html>
